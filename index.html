@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Allergy &amp; Immunology Quiz — USMLE Step 2</title>
+<script>document.documentElement.className = "js";</script>
+<style>
+  :root{
+    --ground:#F4F7F7;
+    --surface:#FFFFFF;
+    --ink:#17282B;
+    --ink-soft:#4A5C5F;
+    --line:#DCE6E5;
+    --accent:#0E6E6B;
+    --accent-deep:#0A4F4D;
+    --accent-wash:#E4F0EF;
+    --correct:#1F7A54;
+    --correct-bg:#E7F4EC;
+    --wrong:#B23A2E;
+    --wrong-bg:#FBEBE8;
+    --serif:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:40px 22px 96px}
+
+  /* ---- Header ---- */
+  header{margin-bottom:20px}
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--accent-deep);
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:600;
+    font-size:clamp(28px,5vw,40px);
+    line-height:1.1;
+    text-wrap:balance;
+    margin:0 0 8px;
+  }
+  .lede{margin:0;color:var(--ink-soft);font-size:16px;max-width:46ch}
+
+  /* ---- No-JS notice (shown only when scripts do not run) ---- */
+  .mode-note{
+    display:none;
+    margin:18px 0 4px;
+    padding:14px 16px;
+    background:var(--accent-wash);
+    border:1px solid #BFDAD8;
+    border-radius:12px;
+    font-size:14.5px;
+    color:var(--accent-deep);
+  }
+  .mode-note b{color:var(--ink)}
+  .no-js .mode-note{display:block}
+
+  /* ---- Score banner ---- */
+  #banner{
+    display:none;
+    margin:24px 0 4px;
+    padding:22px 24px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:0 1px 0 rgba(23,40,43,.02);
+  }
+  #banner.show{display:block}
+  .score-top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .score-num{font-family:var(--mono);font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .score-num b{color:var(--accent)}
+  .score-msg{font-family:var(--serif);font-size:18px}
+  .score-pct{margin-left:auto;font-family:var(--mono);font-size:14px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .pips{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+  .pip{
+    width:26px;height:26px;border-radius:7px;
+    display:grid;place-items:center;
+    font-family:var(--mono);font-size:11px;color:#fff;font-variant-numeric:tabular-nums;
+  }
+  .pip.ok{background:var(--correct)}
+  .pip.no{background:var(--wrong)}
+
+  /* ---- Question cards ---- */
+  form{margin-top:22px}
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 22px 20px;
+    margin-bottom:18px;
+    scroll-margin-top:18px;
+  }
+  .card.unanswered{border-color:var(--wrong);box-shadow:0 0 0 3px var(--wrong-bg)}
+  .qhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .qnum{
+    flex:none;
+    font-family:var(--mono);font-size:13px;font-weight:600;
+    color:var(--accent-deep);
+    background:var(--accent-wash);
+    border-radius:8px;
+    padding:5px 9px;
+    font-variant-numeric:tabular-nums;
+  }
+  .qcat{
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+  .stem{
+    font-family:var(--serif);
+    font-size:18px;
+    line-height:1.5;
+    margin:0 0 16px;
+  }
+  .choices{display:flex;flex-direction:column;gap:9px}
+  .choice{
+    display:flex;align-items:flex-start;gap:12px;
+    padding:12px 14px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    cursor:pointer;
+    transition:background .14s ease,border-color .14s ease;
+  }
+  .choice input{position:absolute;opacity:0;width:1px;height:1px}
+  .cletter{
+    flex:none;
+    width:26px;height:26px;border-radius:50%;
+    border:1.5px solid var(--line);
+    display:grid;place-items:center;
+    font-family:var(--mono);font-size:13px;font-weight:600;
+    color:var(--ink-soft);
+    transition:all .14s ease;
+  }
+  .ctext{font-size:15.5px;padding-top:2px}
+  .mark{margin-left:auto;flex:none;font-weight:700;font-size:15px;padding-top:2px;display:none}
+
+  /* live selection (before submit) */
+  .choices:not(.locked) .choice:hover{background:var(--ground);border-color:#C4D6D4}
+  .choice:has(input:checked){border-color:var(--accent);background:var(--accent-wash)}
+  .choice:has(input:checked) .cletter{border-color:var(--accent);background:var(--accent);color:#fff}
+  .choice:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+
+  /* graded state */
+  .choices.locked .choice{cursor:default}
+  .choice.correct{border-color:var(--correct);background:var(--correct-bg)}
+  .choice.correct .cletter{border-color:var(--correct);background:var(--correct);color:#fff}
+  .choice.correct .mark{display:block;color:var(--correct)}
+  .choice.wrong{border-color:var(--wrong);background:var(--wrong-bg)}
+  .choice.wrong .cletter{border-color:var(--wrong);background:var(--wrong);color:#fff}
+  .choice.wrong .mark{display:block;color:var(--wrong)}
+
+  /* ---- Per-question reveal (used when JavaScript is unavailable) ---- */
+  .rev-toggle{position:absolute;opacity:0;width:1px;height:1px}
+  .rev-btn{
+    display:inline-block;
+    margin-top:14px;
+    font-family:var(--sans);font-size:13.5px;font-weight:600;
+    color:var(--accent-deep);
+    background:var(--accent-wash);
+    border:1px solid #BFDAD8;
+    border-radius:9px;
+    padding:8px 13px;
+    cursor:pointer;
+  }
+  .rev-btn::before{content:"Show answer"}
+  .rev-toggle:checked ~ .rev-btn::before{content:"Hide answer"}
+  .rev-toggle:focus-visible ~ .rev-btn{outline:2px solid var(--accent);outline-offset:2px}
+  .js .rev-toggle,.js .rev-btn{display:none}
+
+  .explain{
+    display:none;
+    margin-top:14px;
+    padding:14px 16px;
+    border-left:3px solid var(--accent);
+    background:var(--ground);
+    border-radius:0 8px 8px 0;
+    font-size:14.5px;
+    color:var(--ink-soft);
+    line-height:1.55;
+  }
+  .rev-toggle:checked ~ .explain{display:block}
+  .explain.show{display:block}
+  .explain b{color:var(--ink)}
+
+  /* ---- Footer / submit ---- */
+  .foot{
+    position:sticky;bottom:0;
+    margin-top:24px;
+    padding:16px 0 8px;
+    background:linear-gradient(to top,var(--ground) 72%,rgba(244,247,247,0));
+  }
+  .no-js .foot{display:none}
+  .progress{
+    font-family:var(--mono);font-size:13px;color:var(--ink-soft);
+    text-align:center;margin:0 0 10px;font-variant-numeric:tabular-nums;
+  }
+  .progress.warn{color:var(--wrong)}
+  button{
+    width:100%;
+    font-family:var(--sans);font-size:16px;font-weight:600;
+    color:#fff;background:var(--accent);
+    border:0;border-radius:12px;
+    padding:15px;
+    cursor:pointer;
+    transition:background .15s ease,transform .05s ease;
+  }
+  button:hover{background:var(--accent-deep)}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid var(--accent-deep);outline-offset:3px}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">USMLE Step 2 · Allergy &amp; Immunology</p>
+    <h1>Core Allergy &amp; Immunology</h1>
+    <p class="lede">Ten practice questions. Answer each one, then submit to see your score with explanations.</p>
+  </header>
+
+  <p class="mode-note">This device isn't running the scoring script, so the automatic <b>Submit</b> and total-score feature is turned off here. You can still take the quiz: pick your answers, then tap <b>Show answer</b> under each question to check yourself. For automatic scoring, open this file in a full web browser (Safari or Chrome).</p>
+
+  <div id="banner" aria-live="polite">
+    <div class="score-top">
+      <span class="score-num"><b id="scoreN">0</b> / 10</span>
+      <span class="score-msg" id="scoreMsg"></span>
+      <span class="score-pct" id="scorePct"></span>
+    </div>
+    <div class="pips" id="pips"></div>
+  </div>
+
+  <form id="quiz" novalidate>
+
+    <section class="card" role="radiogroup" aria-labelledby="stem-0">
+      <div class="qhead"><span class="qnum">01</span><span class="qcat">Anaphylaxis Management</span></div>
+      <p class="stem" id="stem-0">A 28-year-old woman develops diffuse urticaria, wheezing, and hypotension 10 minutes after eating shrimp at a restaurant. Her blood pressure is 78/50 mmHg and heart rate is 120 bpm. What is the most appropriate initial treatment?</p>
+      <div class="choices" data-answer="2">
+        <label class="choice"><input type="radio" name="q0" value="0"><span class="cletter">A</span><span class="ctext">Intravenous diphenhydramine</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q0" value="1"><span class="cletter">B</span><span class="ctext">Intravenous methylprednisolone</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q0" value="2"><span class="cletter">C</span><span class="ctext">Intramuscular epinephrine</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q0" value="3"><span class="cletter">D</span><span class="ctext">Nebulized albuterol</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q0" value="4"><span class="cletter">E</span><span class="ctext">Subcutaneous epinephrine</span><span class="mark"></span></label>
+      </div>
+      <input type="checkbox" id="rev-0" class="rev-toggle"><label for="rev-0" class="rev-btn"></label>
+      <div class="explain"><b>Answer: C.</b> Intramuscular epinephrine is the first-line treatment for anaphylaxis and should be given immediately. Antihistamines and corticosteroids are adjuncts, considered only after epinephrine. The intramuscular route (anterolateral thigh) is preferred over subcutaneous for faster, more reliable absorption.</div>
+    </section>
+
+    <section class="card" role="radiogroup" aria-labelledby="stem-1">
+      <div class="qhead"><span class="qnum">02</span><span class="qcat">Hereditary Angioedema</span></div>
+      <p class="stem" id="stem-1">A 22-year-old man presents with recurrent episodes of nonpruritic, nonpitting facial and abdominal swelling since adolescence. His mother has a similar history. Laboratory studies show low C4 and low C1 esterase inhibitor levels. Which of the following is the most appropriate acute treatment?</p>
+      <div class="choices" data-answer="3">
+        <label class="choice"><input type="radio" name="q1" value="0"><span class="cletter">A</span><span class="ctext">Epinephrine</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q1" value="1"><span class="cletter">B</span><span class="ctext">Intravenous corticosteroids</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q1" value="2"><span class="cletter">C</span><span class="ctext">Oral antihistamines</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q1" value="3"><span class="cletter">D</span><span class="ctext">C1 esterase inhibitor concentrate</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q1" value="4"><span class="cletter">E</span><span class="ctext">Fresh frozen plasma</span><span class="mark"></span></label>
+      </div>
+      <input type="checkbox" id="rev-1" class="rev-toggle"><label for="rev-1" class="rev-btn"></label>
+      <div class="explain"><b>Answer: D.</b> This is hereditary angioedema (HAE) type I (low C1 esterase inhibitor). Standard angioedema treatments (epinephrine, corticosteroids, antihistamines) are ineffective. Approved acute treatments include plasma-derived C1 inhibitor concentrate, icatibant, and ecallantide.</div>
+    </section>
+
+    <section class="card" role="radiogroup" aria-labelledby="stem-2">
+      <div class="qhead"><span class="qnum">03</span><span class="qcat">Penicillin Allergy Evaluation</span></div>
+      <p class="stem" id="stem-2">A 45-year-old woman with a history of a “rash” after amoxicillin 20 years ago now requires treatment for endocarditis with a penicillin-based regimen. What is the most appropriate next step?</p>
+      <div class="choices" data-answer="2">
+        <label class="choice"><input type="radio" name="q2" value="0"><span class="cletter">A</span><span class="ctext">Administer penicillin with premedication of diphenhydramine and corticosteroids</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q2" value="1"><span class="cletter">B</span><span class="ctext">Substitute vancomycin for the penicillin</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q2" value="2"><span class="cletter">C</span><span class="ctext">Perform penicillin skin testing</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q2" value="3"><span class="cletter">D</span><span class="ctext">Obtain serum-specific IgE to penicillin</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q2" value="4"><span class="cletter">E</span><span class="ctext">Administer a test dose of penicillin without prior evaluation</span><span class="mark"></span></label>
+      </div>
+      <input type="checkbox" id="rev-2" class="rev-toggle"><label for="rev-2" class="rev-btn"></label>
+      <div class="explain"><b>Answer: C.</b> More than 95% of patients labeled penicillin-allergic tolerate it on formal evaluation. Skin testing has a high negative predictive value and is recommended when the history suggests an IgE-mediated reaction. A negative test can be followed by an oral amoxicillin challenge to confirm tolerance.</div>
+    </section>
+
+    <section class="card" role="radiogroup" aria-labelledby="stem-3">
+      <div class="qhead"><span class="qnum">04</span><span class="qcat">Hypersensitivity Reactions</span></div>
+      <p class="stem" id="stem-3">A patient develops fever, arthralgias, lymphadenopathy, and a skin rash 10 days after starting a new medication. Serum complement levels are low. Which type of hypersensitivity reaction is most likely responsible?</p>
+      <div class="choices" data-answer="2">
+        <label class="choice"><input type="radio" name="q3" value="0"><span class="cletter">A</span><span class="ctext">Type I (IgE-mediated)</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q3" value="1"><span class="cletter">B</span><span class="ctext">Type II (cytotoxic, antibody-mediated)</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q3" value="2"><span class="cletter">C</span><span class="ctext">Type III (immune complex–mediated)</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q3" value="3"><span class="cletter">D</span><span class="ctext">Type IV (delayed, T-cell–mediated)</span><span class="mark"></span></label>
+      </div>
+      <input type="checkbox" id="rev-3" class="rev-toggle"><label for="rev-3" class="rev-btn"></label>
+      <div class="explain"><b>Answer: C.</b> This is classic serum sickness, a Type III hypersensitivity reaction. Antigen-antibody immune complexes deposit in tissues, activate complement, and cause inflammation. Onset is typically 7 to 14 days after exposure.</div>
+    </section>
+
+    <section class="card" role="radiogroup" aria-labelledby="stem-4">
+      <div class="qhead"><span class="qnum">05</span><span class="qcat">Common Variable Immunodeficiency</span></div>
+      <p class="stem" id="stem-4">A 30-year-old woman presents with a 5-year history of recurrent sinopulmonary infections and two episodes of pneumonia. She also has a history of immune thrombocytopenia. Laboratory studies show IgG 250 mg/dL (normal >700), low IgA, and low IgM. Lymphocyte subsets show normal T-cell and B-cell numbers. What is the most likely diagnosis?</p>
+      <div class="choices" data-answer="3">
+        <label class="choice"><input type="radio" name="q4" value="0"><span class="cletter">A</span><span class="ctext">X-linked agammaglobulinemia</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q4" value="1"><span class="cletter">B</span><span class="ctext">Selective IgA deficiency</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q4" value="2"><span class="cletter">C</span><span class="ctext">Hyper-IgM syndrome</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q4" value="3"><span class="cletter">D</span><span class="ctext">Common variable immunodeficiency (CVID)</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q4" value="4"><span class="cletter">E</span><span class="ctext">DiGeorge syndrome</span><span class="mark"></span></label>
+      </div>
+      <input type="checkbox" id="rev-4" class="rev-toggle"><label for="rev-4" class="rev-btn"></label>
+      <div class="explain"><b>Answer: D.</b> CVID is the most common symptomatic primary immunodeficiency, typically presenting in the 2nd to 4th decade with recurrent sinopulmonary infections, low IgG with low IgA and/or IgM, and poor vaccine responses. Unlike X-linked agammaglobulinemia, B cells are present but fail to become plasma cells. Autoimmune cytopenias (ITP, AIHA) are common noninfectious complications.</div>
+    </section>
+
+    <section class="card" role="radiogroup" aria-labelledby="stem-5">
+      <div class="qhead"><span class="qnum">06</span><span class="qcat">Selective IgA Deficiency</span></div>
+      <p class="stem" id="stem-5">A 25-year-old man is found to have an undetectable serum IgA level on routine workup. He is otherwise asymptomatic. Which of the following is the most important clinical consideration?</p>
+      <div class="choices" data-answer="1">
+        <label class="choice"><input type="radio" name="q5" value="0"><span class="cletter">A</span><span class="ctext">Start prophylactic antibiotics</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q5" value="1"><span class="cletter">B</span><span class="ctext">Warn about the risk of anaphylaxis with blood product transfusion</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q5" value="2"><span class="cletter">C</span><span class="ctext">Begin immunoglobulin replacement therapy</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q5" value="3"><span class="cletter">D</span><span class="ctext">Obtain a bone marrow biopsy</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q5" value="4"><span class="cletter">E</span><span class="ctext">Start allergen immunotherapy</span><span class="mark"></span></label>
+      </div>
+      <input type="checkbox" id="rev-5" class="rev-toggle"><label for="rev-5" class="rev-btn"></label>
+      <div class="explain"><b>Answer: B.</b> Selective IgA deficiency is the most common primary immunodeficiency, and most patients are asymptomatic. However, patients can develop anti-IgA antibodies, putting them at risk for anaphylactic transfusion reactions with IgA-containing blood products. Washed red cells or IgA-depleted products should be used when transfusion is needed.</div>
+    </section>
+
+    <section class="card" role="radiogroup" aria-labelledby="stem-6">
+      <div class="qhead"><span class="qnum">07</span><span class="qcat">Allergic Rhinitis Management</span></div>
+      <p class="stem" id="stem-6">A 35-year-old woman presents with persistent nasal congestion, sneezing, and watery rhinorrhea occurring daily for the past 3 months. Examination reveals pale, boggy nasal turbinates. Skin prick testing is positive for dust mite. What is the most appropriate first-line treatment?</p>
+      <div class="choices" data-answer="3">
+        <label class="choice"><input type="radio" name="q6" value="0"><span class="cletter">A</span><span class="ctext">Oral decongestant</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q6" value="1"><span class="cletter">B</span><span class="ctext">First-generation oral antihistamine</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q6" value="2"><span class="cletter">C</span><span class="ctext">Oral leukotriene receptor antagonist</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q6" value="3"><span class="cletter">D</span><span class="ctext">Intranasal corticosteroid</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q6" value="4"><span class="cletter">E</span><span class="ctext">Allergen immunotherapy</span><span class="mark"></span></label>
+      </div>
+      <input type="checkbox" id="rev-6" class="rev-toggle"><label for="rev-6" class="rev-btn"></label>
+      <div class="explain"><b>Answer: D.</b> For moderate-to-severe persistent allergic rhinitis, intranasal corticosteroids are the most effective first-line therapy, alone or with an intranasal antihistamine. Second-generation oral antihistamines suit mild disease. Allergen immunotherapy is reserved for patients who fail pharmacotherapy.</div>
+    </section>
+
+    <section class="card" role="radiogroup" aria-labelledby="stem-7">
+      <div class="qhead"><span class="qnum">08</span><span class="qcat">Chronic Urticaria</span></div>
+      <p class="stem" id="stem-7">A 40-year-old woman has had daily wheals for 8 weeks with no identifiable trigger. She has been taking cetirizine 10 mg daily with minimal improvement. What is the most appropriate next step?</p>
+      <div class="choices" data-answer="2">
+        <label class="choice"><input type="radio" name="q7" value="0"><span class="cletter">A</span><span class="ctext">Obtain a skin biopsy</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q7" value="1"><span class="cletter">B</span><span class="ctext">Start oral prednisone</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q7" value="2"><span class="cletter">C</span><span class="ctext">Increase cetirizine to up to four times the standard dose</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q7" value="3"><span class="cletter">D</span><span class="ctext">Switch to a first-generation antihistamine</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q7" value="4"><span class="cletter">E</span><span class="ctext">Start omalizumab</span><span class="mark"></span></label>
+      </div>
+      <input type="checkbox" id="rev-7" class="rev-toggle"><label for="rev-7" class="rev-btn"></label>
+      <div class="explain"><b>Answer: C.</b> Chronic spontaneous urticaria (lasting 6 weeks or more) follows a stepwise approach. Step 1 is a standard-dose second-generation H1 antihistamine. If inadequate, Step 2 raises the dose up to 4-fold (e.g., cetirizine up to 40 mg/day). Omalizumab is reserved for patients refractory to high-dose antihistamines.</div>
+    </section>
+
+    <section class="card" role="radiogroup" aria-labelledby="stem-8">
+      <div class="qhead"><span class="qnum">09</span><span class="qcat">ACE Inhibitor–Induced Angioedema</span></div>
+      <p class="stem" id="stem-8">A 60-year-old man on lisinopril for 2 years presents with acute lip and tongue swelling without urticaria. C4 and C1 esterase inhibitor levels are normal. What is the mechanism of this angioedema?</p>
+      <div class="choices" data-answer="3">
+        <label class="choice"><input type="radio" name="q8" value="0"><span class="cletter">A</span><span class="ctext">IgE-mediated mast cell degranulation</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q8" value="1"><span class="cletter">B</span><span class="ctext">Complement-mediated C1 inhibitor deficiency</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q8" value="2"><span class="cletter">C</span><span class="ctext">Immune complex deposition</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q8" value="3"><span class="cletter">D</span><span class="ctext">Bradykinin accumulation due to reduced catabolism</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q8" value="4"><span class="cletter">E</span><span class="ctext">T-cell–mediated delayed hypersensitivity</span><span class="mark"></span></label>
+      </div>
+      <input type="checkbox" id="rev-8" class="rev-toggle"><label for="rev-8" class="rev-btn"></label>
+      <div class="explain"><b>Answer: D.</b> ACE inhibitor-associated angioedema is caused by excess bradykinin because ACE normally degrades it. It is not IgE-mediated, so antihistamines and epinephrine are often ineffective. Normal C1 inhibitor and C4 levels distinguish it from hereditary angioedema. The offending ACE inhibitor must be permanently discontinued.</div>
+    </section>
+
+    <section class="card" role="radiogroup" aria-labelledby="stem-9">
+      <div class="qhead"><span class="qnum">10</span><span class="qcat">Severe Combined Immunodeficiency</span></div>
+      <p class="stem" id="stem-9">A 4-month-old boy presents with failure to thrive, oral thrush, and Pneumocystis jirovecii pneumonia. CBC shows an absolute lymphocyte count of 800 cells/µL. What is the most appropriate definitive treatment?</p>
+      <div class="choices" data-answer="0">
+        <label class="choice"><input type="radio" name="q9" value="0"><span class="cletter">A</span><span class="ctext">Hematopoietic stem cell transplantation</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q9" value="1"><span class="cletter">B</span><span class="ctext">Intravenous immunoglobulin replacement</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q9" value="2"><span class="cletter">C</span><span class="ctext">Prophylactic trimethoprim-sulfamethoxazole</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q9" value="3"><span class="cletter">D</span><span class="ctext">Gene therapy</span><span class="mark"></span></label>
+        <label class="choice"><input type="radio" name="q9" value="4"><span class="cletter">E</span><span class="ctext">Long-term antifungal therapy</span><span class="mark"></span></label>
+      </div>
+      <input type="checkbox" id="rev-9" class="rev-toggle"><label for="rev-9" class="rev-btn"></label>
+      <div class="explain"><b>Answer: A.</b> This is classic SCID, presenting in infancy with severe opportunistic infections and lymphopenia. SCID is a medical emergency, and hematopoietic stem cell transplantation is the definitive treatment, with outcomes greatly improved by early intervention.</div>
+    </section>
+
+  </form>
+
+  <div class="foot">
+    <p class="progress" id="progress">Answered 0 of 10</p>
+    <button type="submit" form="quiz" id="submitBtn">Submit answers</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var form = document.getElementById("quiz");
+  var submitBtn = document.getElementById("submitBtn");
+  var progress = document.getElementById("progress");
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  var N = cards.length;
+  var graded = false;
+
+  function pickedInput(card){ return card.querySelector("input:checked"); }
+  function answeredCount(){
+    var n = 0;
+    cards.forEach(function(c){ if (pickedInput(c)) n++; });
+    return n;
+  }
+  function updateProgress(){
+    progress.textContent = "Answered " + answeredCount() + " of " + N;
+    progress.classList.remove("warn");
+  }
+
+  form.addEventListener("change", function(e){
+    if (graded) return;
+    updateProgress();
+    var card = e.target.closest(".card");
+    if (card) card.classList.remove("unanswered");
+  });
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    if (graded){ resetQuiz(); return; }
+
+    var missing = cards.filter(function(c){ return !pickedInput(c); });
+    if (missing.length){
+      cards.forEach(function(c){
+        c.classList.toggle("unanswered", missing.indexOf(c) !== -1);
+      });
+      progress.textContent = missing.length + (missing.length === 1 ? " question is" : " questions are") + " still unanswered";
+      progress.classList.add("warn");
+      missing[0].scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+
+    var score = 0;
+    var results = [];
+    cards.forEach(function(card){
+      var choices = card.querySelector(".choices");
+      var correct = Number(choices.getAttribute("data-answer"));
+      var pick = Number(pickedInput(card).value);
+      var isRight = pick === correct;
+      if (isRight) score++;
+      results.push(isRight);
+
+      choices.classList.add("locked");
+      var labels = Array.prototype.slice.call(choices.querySelectorAll(".choice"));
+      labels.forEach(function(lab, j){
+        lab.querySelector("input").disabled = true;
+        var mark = lab.querySelector(".mark");
+        if (j === correct){ lab.classList.add("correct"); mark.textContent = "Correct"; }
+        else if (j === pick){ lab.classList.add("wrong"); mark.textContent = "Your answer"; }
+      });
+
+      card.querySelector(".explain").classList.add("show");
+    });
+
+    showBanner(score, results);
+    graded = true;
+    submitBtn.textContent = "Reset quiz";
+    progress.textContent = "Graded — review the answers below";
+    progress.classList.remove("warn");
+    document.getElementById("banner").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  function showBanner(score, results){
+    var banner = document.getElementById("banner");
+    document.getElementById("scoreN").textContent = score;
+    var pct = Math.round(score / N * 100);
+    document.getElementById("scorePct").textContent = pct + "%";
+
+    var msg;
+    if (pct === 100) msg = "Perfect score.";
+    else if (pct >= 80) msg = "Strong work.";
+    else if (pct >= 60) msg = "Solid — review the misses.";
+    else if (pct >= 40) msg = "Keep studying.";
+    else msg = "Worth another pass.";
+    document.getElementById("scoreMsg").textContent = msg;
+
+    var pips = document.getElementById("pips");
+    pips.innerHTML = "";
+    results.forEach(function(ok, i){
+      var pip = document.createElement("span");
+      pip.className = "pip " + (ok ? "ok" : "no");
+      pip.textContent = i + 1;
+      pip.title = "Question " + (i + 1) + ": " + (ok ? "correct" : "incorrect");
+      pips.appendChild(pip);
+    });
+    banner.classList.add("show");
+  }
+
+  function resetQuiz(){
+    graded = false;
+    form.reset();
+    document.getElementById("banner").classList.remove("show");
+    cards.forEach(function(c){ c.classList.remove("unanswered"); });
+    Array.prototype.slice.call(document.querySelectorAll(".choices")).forEach(function(c){ c.classList.remove("locked"); });
+    Array.prototype.slice.call(document.querySelectorAll(".choice")).forEach(function(lab){
+      lab.classList.remove("correct","wrong");
+      lab.querySelector("input").disabled = false;
+      lab.querySelector(".mark").textContent = "";
+    });
+    Array.prototype.slice.call(document.querySelectorAll(".explain")).forEach(function(e){ e.classList.remove("show"); });
+    submitBtn.textContent = "Submit answers";
+    updateProgress();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>
